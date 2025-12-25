@@ -1,0 +1,1577 @@
+{% extends 'base.html' %}
+
+{% block title %}Жанры - ArtVerse | Цифровая галерея{% endblock %}
+
+{% block content %}
+<!-- Блок жанров -->
+<section class="genres-section">
+    <!-- Художественный фон -->
+    <div class="genres-bg-overlay">
+        <div class="genres-bg"></div>
+        <div class="bg-gradient"></div>
+        <div class="color-splashes">
+            <div class="splash splash-1"></div>
+            <div class="splash splash-2"></div>
+            <div class="splash splash-3"></div>
+            <div class="splash splash-4"></div>
+        </div>
+        <div class="floating-artifacts">
+            <div class="artifact artifact-1">🎨</div>
+            <div class="artifact artifact-2">🖼️</div>
+            <div class="artifact artifact-3">🖌️</div>
+            <div class="artifact artifact-4">📐</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Заголовок с анимацией -->
+        <div class="genres-header animated-header">
+            <div class="header-icon">
+                <i class="fas fa-tags"></i>
+                <div class="icon-ring"></div>
+                <div class="icon-sparkles">
+                    <div class="sparkle sparkle-1"></div>
+                    <div class="sparkle sparkle-2"></div>
+                    <div class="sparkle sparkle-3"></div>
+                </div>
+            </div>
+            
+            <h1 class="genres-title">
+                <span class="title-text">Миры искусства</span>
+                <span class="title-underline"></span>
+            </h1>
+            
+            <p class="genres-subtitle">
+                Исследуйте разнообразие художественных направлений и стилей
+                <span class="subtitle-highlight">от классики до современности</span>
+            </p>
+            
+            <!-- Статистика -->
+            <div class="genres-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ genres.count }}</div>
+                        <div class="stat-label">жанров</div>
+                    </div>
+                    <div class="stat-glow"></div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-paint-brush"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ total_paintings }}</div>
+                        <div class="stat-label">произведений</div>
+                    </div>
+                    <div class="stat-glow"></div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ total_artists }}</div>
+                        <div class="stat-label">художников</div>
+                    </div>
+                    <div class="stat-glow"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Сетка жанров -->
+        <div class="genres-grid">
+            {% for genre in genres %}
+            <div class="genre-card animated-card" data-count="{{ genre.painting_set.count }}">
+                <div class="genre-card-inner">
+                    <!-- Декоративный элемент жанра -->
+                    <div class="genre-decoration">
+                        <div class="decoration-shape shape-{{ forloop.counter|add:'1' }}"></div>
+                        <div class="decoration-pattern"></div>
+                        <div class="genre-glow" style="--glow-color: {{ genre.color|default:'var(--accent-gold)' }};"></div>
+                    </div>
+                    
+                    <!-- Заголовок жанра -->
+                    <div class="genre-header">
+                        <div class="genre-icon">
+                            <i class="fas {{ genre.icon|default:'fa-star' }}"></i>
+                            <div class="icon-halo"></div>
+                        </div>
+                        <h3 class="genre-title">
+                            <a href="{% url 'genre_detail' genre.pk %}" class="title-link">
+                                {{ genre.name }}
+                                <span class="title-trail"></span>
+                            </a>
+                        </h3>
+                        <div class="genre-badge">
+                            <span class="badge-count">{{ genre.painting_set.count }}</span>
+                            <span class="badge-text">работ</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Описание жанра -->
+                    <div class="genre-content">
+                        {% if genre.description %}
+                        <p class="genre-description">
+                            {{ genre.description|truncatewords:30 }}
+                        </p>
+                        {% else %}
+                        <p class="genre-description">
+                            Исследуйте уникальные произведения этого направления искусства
+                        </p>
+                        {% endif %}
+                        
+                        <div class="genre-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-clock"></i>
+                                <span>{{ genre.period|default:'Разные эпохи' }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-feather-alt"></i>
+                                <span>{{ genre.style|default:'Разные стили' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Действия -->
+                    <div class="genre-actions">
+                        <a href="{% url 'genre_detail' genre.pk %}" class="action-btn explore-btn">
+                            <span class="btn-bg"></span>
+                            <span class="btn-content">
+                                <i class="fas fa-eye"></i>
+                                Исследовать жанр
+                            </span>
+                            <span class="btn-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                            </span>
+                        </a>
+                        
+                        <div class="genre-tags">
+                            {% for tag in genre.tags.all|slice:":3" %}
+                            <span class="tag-item">{{ tag.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Предпросмотр картин -->
+                    <div class="genre-preview">
+                        <div class="preview-container">
+                            {% for painting in genre.painting_set.all|slice:":4" %}
+                            <div class="preview-item" style="animation-delay: {{ forloop.counter }}00ms">
+                                <div class="preview-image" 
+                                     {% if painting.image %}style="background-image: url('{{ painting.image.url }}')"{% endif %}>
+                                    {% if not painting.image %}
+                                    <div class="preview-placeholder">
+                                        <i class="fas fa-image"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="preview-overlay">
+                                    <span class="preview-title">{{ painting.title|truncatechars:15 }}</span>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="preview-empty">
+                                <i class="fas fa-paint-brush"></i>
+                                <span>Добавьте произведения</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="preview-more">
+                            {% if genre.painting_set.count > 4 %}
+                            <span>+{{ genre.painting_set.count|add:"-4" }} еще</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Абстрактные элементы -->
+                <div class="genre-abstract">
+                    <div class="abstract-line line-1"></div>
+                    <div class="abstract-line line-2"></div>
+                    <div class="abstract-dot dot-1"></div>
+                    <div class="abstract-dot dot-2"></div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="no-genres-message">
+                <div class="message-container">
+                    <div class="message-icon">
+                        <i class="fas fa-tags"></i>
+                        <div class="icon-ripple"></div>
+                    </div>
+                    <h3>Жанры еще не созданы</h3>
+                    <p>Начните создавать уникальные художественные направления для вашей коллекции</p>
+                    <a href="/admin/gallery/genre/add/" class="create-btn">
+                        <span class="btn-wave"></span>
+                        <span class="btn-content">
+                            <i class="fas fa-plus-circle"></i>
+                            Создать первый жанр
+                        </span>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Навигация по популярности -->
+        <div class="genres-navigation">
+            <h4 class="nav-title">
+                <i class="fas fa-fire"></i>
+                Популярные направления
+            </h4>
+            <div class="nav-tags">
+                {% for genre in genres|dictsortreversed:"painting_set.count"|slice:":8" %}
+                <a href="{% url 'genre_detail' genre.pk %}" class="nav-tag" data-count="{{ genre.painting_set.count }}">
+                    <span class="tag-text">{{ genre.name }}</span>
+                    <span class="tag-count">{{ genre.painting_set.count }}</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+/* ===== ОСНОВНЫЕ СТИЛИ ===== */
+.genres-section {
+    position: relative;
+    padding: 6rem 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ===== ХУДОЖЕСТВЕННЫЙ ФОН ===== */
+.genres-bg-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.genres-bg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, 
+        rgba(15, 15, 25, 0.98) 0%,
+        rgba(25, 25, 35, 0.95) 100%);
+}
+
+.bg-gradient {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 10% 20%, rgba(156, 39, 176, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(33, 150, 243, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(255, 215, 0, 0.05) 0%, transparent 60%);
+}
+
+.color-splashes {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.splash {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.1;
+    animation: splashFloat 25s infinite linear;
+}
+
+.splash-1 {
+    top: 15%;
+    left: 10%;
+    width: 300px;
+    height: 300px;
+    background: linear-gradient(135deg, #9C27B0, #673AB7);
+    animation-delay: 0s;
+}
+
+.splash-2 {
+    top: 60%;
+    right: 15%;
+    width: 250px;
+    height: 250px;
+    background: linear-gradient(135deg, #2196F3, #03A9F4);
+    animation-delay: -5s;
+    animation-duration: 30s;
+}
+
+.splash-3 {
+    bottom: 20%;
+    left: 20%;
+    width: 200px;
+    height: 200px;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    animation-delay: -10s;
+    animation-duration: 35s;
+}
+
+.splash-4 {
+    top: 30%;
+    right: 25%;
+    width: 180px;
+    height: 180px;
+    background: linear-gradient(135deg, #4CAF50, #8BC34A);
+    animation-delay: -15s;
+    animation-duration: 40s;
+}
+
+.floating-artifacts {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.artifact {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0.08;
+    animation: artifactFloat 20s infinite ease-in-out;
+}
+
+.artifact-1 { top: 20%; left: 5%; animation-delay: 0s; }
+.artifact-2 { top: 70%; right: 10%; animation-delay: -3s; }
+.artifact-3 { bottom: 30%; left: 15%; animation-delay: -6s; }
+.artifact-4 { top: 40%; right: 20%; animation-delay: -9s; }
+
+/* ===== ЗАГОЛОВОК ===== */
+.genres-header {
+    text-align: center;
+    margin-bottom: 4rem;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeInUp 1s ease-out forwards;
+}
+
+.header-icon {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 1.5rem;
+}
+
+.header-icon i {
+    font-size: 4rem;
+    color: #FFD700;
+    position: relative;
+    z-index: 2;
+    animation: iconFloat 3s ease-in-out infinite;
+}
+
+.icon-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90px;
+    height: 90px;
+    border: 2px solid rgba(255, 215, 0, 0.3);
+    border-radius: 50%;
+    animation: ringRotate 20s linear infinite;
+}
+
+.icon-sparkles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.sparkle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: #FFD700;
+    border-radius: 50%;
+    animation: sparkleTwinkle 2s infinite;
+}
+
+.sparkle-1 { top: 15%; left: 15%; animation-delay: 0s; }
+.sparkle-2 { top: 15%; right: 15%; animation-delay: 0.5s; }
+.sparkle-3 { bottom: 15%; left: 50%; animation-delay: 1s; }
+
+.genres-title {
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: white;
+    margin-bottom: 0.5rem;
+    position: relative;
+    display: inline-block;
+}
+
+.title-text {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: inline-block;
+    animation: textGlow 2s ease-in-out infinite alternate;
+}
+
+.title-underline {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #FFD700, transparent);
+    animation: underlineExpand 1.2s ease-out 0.5s forwards;
+}
+
+.genres-subtitle {
+    font-size: 1.3rem;
+    color: rgba(255, 255, 255, 0.8);
+    max-width: 600px;
+    margin: 1rem auto 3rem;
+    line-height: 1.6;
+}
+
+.subtitle-highlight {
+    color: #FFD700;
+    font-weight: 600;
+    position: relative;
+}
+
+.subtitle-highlight::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #FFD700;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.3s ease;
+}
+
+.genres-subtitle:hover .subtitle-highlight::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+/* ===== СТАТИСТИКА ===== */
+.genres-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 3rem;
+    flex-wrap: wrap;
+}
+
+.stat-card {
+    position: relative;
+    width: 140px;
+    padding: 1.5rem 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    text-align: center;
+    transition: all 0.4s ease;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-10px);
+    border-color: rgba(255, 215, 0, 0.3);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    color: #FFD700;
+}
+
+.stat-content {
+    position: relative;
+    z-index: 2;
+}
+
+.stat-number {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: white;
+    line-height: 1;
+    margin-bottom: 0.2rem;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.stat-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.stat-card:hover .stat-glow {
+    opacity: 1;
+}
+
+/* ===== СЕТКА ЖАНРОВ ===== */
+.genres-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 2.5rem;
+    padding: 1rem;
+}
+
+.animated-card {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.animated-card:nth-child(1) { animation-delay: 0.1s; }
+.animated-card:nth-child(2) { animation-delay: 0.2s; }
+.animated-card:nth-child(3) { animation-delay: 0.3s; }
+.animated-card:nth-child(4) { animation-delay: 0.4s; }
+.animated-card:nth-child(5) { animation-delay: 0.5s; }
+.animated-card:nth-child(6) { animation-delay: 0.6s; }
+.animated-card:nth-child(7) { animation-delay: 0.7s; }
+.animated-card:nth-child(8) { animation-delay: 0.8s; }
+
+.genre-card {
+    position: relative;
+    perspective: 1000px;
+    height: 100%;
+}
+
+.genre-card-inner {
+    position: relative;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 25px;
+    padding: 2rem;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.genre-card:hover .genre-card-inner {
+    transform: translateY(-10px) rotateX(5deg);
+    border-color: rgba(255, 215, 0, 0.3);
+    box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.3),
+        0 0 0 1px rgba(255, 215, 0, 0.1);
+}
+
+/* Декоративные элементы */
+.genre-decoration {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.decoration-shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.1;
+    filter: blur(20px);
+}
+
+.shape-1 {
+    top: -50px;
+    right: -50px;
+    width: 150px;
+    height: 150px;
+    background: linear-gradient(135deg, #9C27B0, #673AB7);
+}
+
+.shape-2 {
+    bottom: -30px;
+    left: -30px;
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #2196F3, #03A9F4);
+}
+
+.shape-3 {
+    top: 30%;
+    right: 20%;
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+}
+
+.shape-4 {
+    bottom: 40%;
+    left: 10%;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #4CAF50, #8BC34A);
+}
+
+.shape-5 {
+    top: 10%;
+    left: 20%;
+    width: 90px;
+    height: 90px;
+    background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+}
+
+.decoration-pattern {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.03) 1px, transparent 2px);
+    background-size: 20px 20px;
+    opacity: 0.5;
+}
+
+.genre-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, var(--glow-color, rgba(255, 215, 0, 0.1)) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.genre-card:hover .genre-glow {
+    opacity: 0.3;
+}
+
+/* Заголовок жанра */
+.genre-header {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.genre-icon {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+}
+
+.genre-icon i {
+    font-size: 2rem;
+    color: #FFD700;
+    position: relative;
+    z-index: 2;
+}
+
+.icon-halo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 70px;
+    height: 70px;
+    background: rgba(255, 215, 0, 0.1);
+    border-radius: 50%;
+    filter: blur(5px);
+}
+
+.genre-title {
+    flex-grow: 1;
+    margin: 0;
+}
+
+.title-link {
+    color: white;
+    font-size: 1.6rem;
+    font-weight: 700;
+    text-decoration: none;
+    position: relative;
+    display: inline-block;
+    padding-bottom: 5px;
+}
+
+.title-trail {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #FFD700, transparent);
+    transition: width 0.3s ease;
+}
+
+.title-link:hover .title-trail {
+    width: 100%;
+}
+
+.genre-badge {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+    border: 1px solid rgba(102, 126, 234, 0.3);
+    border-radius: 15px;
+    padding: 0.5rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 60px;
+}
+
+.badge-count {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #667eea;
+    line-height: 1;
+}
+
+.badge-text {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+}
+
+/* Контент жанра */
+.genre-content {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 1.5rem;
+    flex-grow: 1;
+}
+
+.genre-description {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.genre-meta {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.85rem;
+}
+
+.meta-item i {
+    color: #FFD700;
+    font-size: 0.9rem;
+}
+
+/* Действия */
+.genre-actions {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 1.5rem;
+}
+
+.explore-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1.5rem;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+    border: 1px solid rgba(102, 126, 234, 0.3);
+    border-radius: 15px;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    margin-bottom: 1rem;
+}
+
+.explore-btn:hover {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+}
+
+.explore-btn:hover .btn-arrow {
+    transform: translateX(5px);
+}
+
+.btn-bg {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.6s ease;
+}
+
+.explore-btn:hover .btn-bg {
+    left: 100%;
+}
+
+.genre-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.tag-item {
+    padding: 0.3rem 0.8rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+    transition: all 0.3s ease;
+}
+
+.tag-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Предпросмотр картин */
+.genre-preview {
+    position: relative;
+    z-index: 2;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 15px;
+    padding: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.preview-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.preview-item {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.8);
+    animation: previewAppear 0.5s ease-out forwards;
+}
+
+.preview-image {
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-color: #1a1a1a;
+    transition: transform 0.3s ease;
+}
+
+.preview-item:hover .preview-image {
+    transform: scale(1.1);
+}
+
+.preview-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 1.5rem;
+}
+
+.preview-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+    padding: 0.5rem;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+}
+
+.preview-item:hover .preview-overlay {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.preview-title {
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: block;
+    text-align: center;
+}
+
+.preview-empty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.3);
+    padding: 1rem;
+}
+
+.preview-empty i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.preview-more {
+    text-align: center;
+}
+
+.preview-more span {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.3rem 0.8rem;
+    border-radius: 12px;
+}
+
+/* Абстрактные элементы */
+.genre-abstract {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.abstract-line {
+    position: absolute;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.genre-card:hover .abstract-line {
+    opacity: 1;
+}
+
+.line-1 {
+    top: 20%;
+    left: 10%;
+    width: 30%;
+    height: 1px;
+    transform: rotate(45deg);
+}
+
+.line-2 {
+    bottom: 30%;
+    right: 15%;
+    width: 25%;
+    height: 1px;
+    transform: rotate(-45deg);
+}
+
+.abstract-dot {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #FFD700;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.genre-card:hover .abstract-dot {
+    opacity: 0.5;
+}
+
+.dot-1 { top: 15%; right: 20%; }
+.dot-2 { bottom: 25%; left: 25%; }
+
+/* Сообщение об отсутствии жанров */
+.no-genres-message {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.message-container {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.message-icon {
+    position: relative;
+    font-size: 4rem;
+    color: rgba(255, 255, 255, 0.3);
+    margin-bottom: 1.5rem;
+}
+
+.icon-ripple {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    animation: ripple 2s infinite;
+}
+
+.no-genres-message h3 {
+    color: white;
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+}
+
+.no-genres-message p {
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 2rem;
+}
+
+.create-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    text-decoration: none;
+    border-radius: 15px;
+    font-weight: 600;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.btn-wave {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+}
+
+.create-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+}
+
+.create-btn:hover .btn-wave {
+    transform: translateX(100%);
+}
+
+/* Навигация по популярности */
+.genres-navigation {
+    margin-top: 4rem;
+    padding: 2rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+}
+
+.nav-title {
+    color: white;
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.nav-title i {
+    color: #FF6B6B;
+}
+
+.nav-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.nav-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.2rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 25px;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-tag::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.6s ease;
+}
+
+.nav-tag:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    transform: translateY(-2px);
+    border-color: rgba(255, 215, 0, 0.3);
+}
+
+.nav-tag:hover::before {
+    left: 100%;
+}
+
+.tag-text {
+    position: relative;
+    z-index: 1;
+}
+
+.tag-count {
+    position: relative;
+    z-index: 1;
+    background: rgba(255, 215, 0, 0.2);
+    color: #FFD700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* ===== АНИМАЦИИ ===== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes iconFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes ringRotate {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+@keyframes sparkleTwinkle {
+    0%, 100% {
+        opacity: 0.3;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+@keyframes textGlow {
+    0%, 100% {
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.3),
+                     0 0 20px rgba(255, 255, 255, 0.2);
+    }
+    50% {
+        text-shadow: 0 0 15px rgba(255, 255, 255, 0.5),
+                     0 0 30px rgba(255, 255, 255, 0.3),
+                     0 0 45px rgba(255, 255, 255, 0.2);
+    }
+}
+
+@keyframes underlineExpand {
+    from {
+        width: 0;
+    }
+    to {
+        width: 100%;
+    }
+}
+
+@keyframes splashFloat {
+    0% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+    25% {
+        transform: translate(30px, -20px) rotate(90deg);
+    }
+    50% {
+        transform: translate(0, 30px) rotate(180deg);
+    }
+    75% {
+        transform: translate(-30px, 0) rotate(270deg);
+    }
+    100% {
+        transform: translate(0, 0) rotate(360deg);
+    }
+}
+
+@keyframes artifactFloat {
+    0%, 100% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+    33% {
+        transform: translate(15px, -10px) rotate(45deg);
+    }
+    66% {
+        transform: translate(-10px, 5px) rotate(-45deg);
+    }
+}
+
+@keyframes previewAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes ripple {
+    0% {
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 0.5;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 0;
+    }
+}
+
+/* ===== АДАПТИВНОСТЬ ===== */
+@media (max-width: 1400px) {
+    .genres-grid {
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    }
+}
+
+@media (max-width: 1200px) {
+    .genres-title {
+        font-size: 3rem;
+    }
+    
+    .genres-grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .genres-title {
+        font-size: 2.5rem;
+    }
+    
+    .genres-subtitle {
+        font-size: 1.1rem;
+    }
+    
+    .genres-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .genres-stats {
+        gap: 1.5rem;
+    }
+    
+    .stat-card {
+        width: 120px;
+        padding: 1.2rem 0.8rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .genres-section {
+        padding: 4rem 0;
+    }
+    
+    .genres-title {
+        font-size: 2.2rem;
+    }
+    
+    .genres-grid {
+        grid-template-columns: 1fr;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+    
+    .genres-stats {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .stat-card {
+        width: 200px;
+    }
+    
+    .nav-tags {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .genres-title {
+        font-size: 1.8rem;
+    }
+    
+    .header-icon i {
+        font-size: 3rem;
+    }
+    
+    .genre-card-inner {
+        padding: 1.5rem;
+    }
+    
+    .genre-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .genre-icon {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .genre-icon i {
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Инициализация анимаций
+    const animatedCards = document.querySelectorAll('.animated-card');
+    animatedCards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+    });
+    
+    // Анимация появления при скролле
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.animationPlayState = 'running';
+            }
+        });
+    }, {
+        threshold: 0.1
+    });
+    
+    animatedCards.forEach(card => observer.observe(card));
+    
+    // Интерактивность карточек жанров
+    const genreCards = document.querySelectorAll('.genre-card');
+    genreCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            const abstractLines = this.querySelectorAll('.abstract-line');
+            const abstractDots = this.querySelectorAll('.abstract-dot');
+            
+            abstractLines.forEach(line => {
+                line.style.animation = 'lineGlow 2s infinite';
+            });
+            
+            abstractDots.forEach(dot => {
+                dot.style.animation = 'dotPulse 1.5s infinite';
+            });
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            const abstractLines = this.querySelectorAll('.abstract-line');
+            const abstractDots = this.querySelectorAll('.abstract-dot');
+            
+            abstractLines.forEach(line => {
+                line.style.animation = '';
+            });
+            
+            abstractDots.forEach(dot => {
+                dot.style.animation = '';
+            });
+        });
+    });
+    
+    // Анимация предпросмотра картин
+    const previewItems = document.querySelectorAll('.preview-item');
+    previewItems.forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            const delay = this.style.animationDelay || '0ms';
+            this.style.animation = `previewFloat 0.3s ${delay} ease-out forwards`;
+        });
+        
+        item.addEventListener('mouseleave', function() {
+            this.style.animation = '';
+        });
+    });
+    
+    // Эффект наведения для навигационных тегов
+    const navTags = document.querySelectorAll('.nav-tag');
+    navTags.forEach(tag => {
+        tag.addEventListener('mouseenter', function() {
+            const count = this.dataset.count || '0';
+            this.style.setProperty('--tag-count', count);
+            
+            // Анимация счетчика
+            const countSpan = this.querySelector('.tag-count');
+            if (countSpan) {
+                countSpan.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    countSpan.style.transform = 'scale(1)';
+                }, 200);
+            }
+        });
+        
+        tag.addEventListener('mouseleave', function() {
+            const countSpan = this.querySelector('.tag-count');
+            if (countSpan) {
+                countSpan.style.transform = 'scale(1)';
+            }
+        });
+    });
+    
+    // Интерактивные статистические карточки
+    const statCards = document.querySelectorAll('.stat-card');
+    statCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            const number = this.querySelector('.stat-number');
+            const original = number.textContent;
+            const target = parseInt(original);
+            
+            // Анимация чисел
+            if (!isNaN(target)) {
+                let current = 0;
+                const increment = target / 20;
+                const interval = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(interval);
+                    }
+                    number.textContent = Math.floor(current);
+                }, 30);
+            }
+        });
+    });
+    
+    // Добавление стилей для дополнительных анимаций
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes lineGlow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.5); }
+        }
+        
+        @keyframes previewFloat {
+            0% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-5px) scale(1.05); }
+            100% { transform: translateY(0) scale(1); }
+        }
+        
+        .nav-tag::after {
+            content: attr(data-count) ' работ';
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .nav-tag:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+    `;
+    document.head.appendChild(style);
+    
+    // Параллакс эффект для фоновых элементов
+    window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const splashes = document.querySelectorAll('.splash');
+        const artifacts = document.querySelectorAll('.artifact');
+        
+        splashes.forEach((splash, index) => {
+            const speed = 0.1 + (index * 0.05);
+            const yPos = -(scrolled * speed);
+            splash.style.transform = `translateY(${yPos}px)`;
+        });
+        
+        artifacts.forEach((artifact, index) => {
+            const speed = 0.05 + (index * 0.02);
+            const yPos = -(scrolled * speed);
+            artifact.style.transform = `translateY(${yPos}px)`;
+        });
+    });
+    
+    // Инициализация карточек с задержкой
+    setTimeout(() => {
+        document.body.classList.add('genres-loaded');
+    }, 500);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,188 @@
+
+{% extends 'base.html' %}
+{% load static %}  <!-- ДОБАВЬТЕ ЭТУ СТРОКУ -->
+{% block title %}{{ artist }} | Digital Artist | ArtVerse{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="card" style="max-width: 1000px; margin: 0 auto;">
+            <div class="card-content">
+                <div class="artist-header" style="margin-bottom: 2rem;">
+                    {% if artist.portrait %}
+                    <img src="{{ artist.portrait.url }}" alt="{{ artist.first_name }} {{ artist.last_name }}" 
+                         class="artist-avatar" style="width: 100px; height: 100px;">
+                    {% else %}
+                    <div class="artist-avatar" 
+                         style="width: 100px; height: 100px; background: var(--gradient); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; font-weight: bold;">
+                        {{ artist.first_name|first }}{{ artist.last_name|first }}
+                    </div>
+                    {% endif %}
+                    <div class="artist-info">
+                        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">{{ artist.first_name }} {{ artist.last_name }}</h1>
+                        <div class="artist-location" style="font-size: 1.2rem;">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>{{ artist.country }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Система лайков для художника -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding: 1.5rem; background: #f8f9fa; border-radius: 15px;">
+                    <div>
+                        <span class="artist-like-count" id="artist-like-count-{{ artist.pk }}" 
+                              style="font-size: 1.2rem; font-weight: 600; color: var(--primary);">
+                            {{ artist.like_count }} подписчиков
+                        </span>
+                    </div>
+                    {% if user.is_authenticated %}
+                    <button class="artist-like-btn {% if is_liked %}liked{% endif %}" 
+                            data-artist-id="{{ artist.pk }}"
+                            data-like-url="{% url 'like_artist' artist.pk %}"
+                            style="background: var(--accent); color: white; border: none; padding: 0.8rem 2rem; border-radius: 25px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;">
+                        {% if is_liked %}✓ Подписан{% else %}Подписаться{% endif %}
+                    </button>
+                    {% else %}
+                    <a href="{% url 'admin:login' %}" 
+                       style="background: var(--accent); color: white; padding: 0.8rem 2rem; border-radius: 25px; text-decoration: none; font-weight: 600;">
+                        Подписаться
+                    </a>
+                    {% endif %}
+                </div>
+
+                {% if artist.biography %}
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="margin-bottom: 1rem; color: var(--primary);">О художнике</h3>
+                    <p class="card-description" style="font-size: 1.1rem; line-height: 1.8;">{{ artist.biography }}</p>
+                </div>
+                {% endif %}
+
+                <h3 style="margin-bottom: 2rem; color: var(--primary);">Работы художника ({{ paintings.count }})</h3>
+                <div class="grid">
+                    {% for painting in paintings %}
+                    <div class="card">
+                        {% if painting.image %}
+                        <img src="{{ painting.image.url }}" alt="{{ painting.title }}" class="card-image">
+                        {% endif %}
+                        <div class="card-content">
+                            <h4 class="card-title">{{ painting.title }}</h4>
+                            <div class="card-meta">
+                                <span class="genre-tag">
+                                    {% for genre in painting.genres.all %}
+                                        {{ genre.name }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </span>
+                                <span class="year">{{ painting.year }}</span>
+                            </div>
+                            <a href="{% url 'painting_detail' painting.pk %}" class="btn" 
+                               style="width: 100%; text-align: center; justify-content: center; margin-top: 1rem;">
+                                <i class="fas fa-expand"></i>
+                                Детали
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div style="text-align: center; grid-column: 1 / -1; padding: 2rem;">
+                        <i class="fas fa-palette" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+                        <p style="color: var(--text-light);">Работы художника скоро появятся</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Рекомендации художников -->
+        {% if user.is_authenticated and recommendations %}
+        <div style="margin-top: 4rem;">
+            <h2 class="section-title" style="font-size: 2rem;">Похожие художники</h2>
+            <div class="grid">
+                {% for rec_artist in recommendations %}
+                <div class="card">
+                    <div class="card-content">
+                        <div class="artist-header">
+                            {% if rec_artist.portrait %}
+                            <img src="{{ rec_artist.portrait.url }}" alt="{{ rec_artist.first_name }} {{ rec_artist.last_name }}" 
+                                 class="artist-avatar">
+                            {% else %}
+                            <div class="artist-avatar" 
+                                 style="background: var(--gradient); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                                {{ rec_artist.first_name|first }}{{ rec_artist.last_name|first }}
+                            </div>
+                            {% endif %}
+                            <div class="artist-info">
+                                <h4>{{ rec_artist.first_name }} {{ rec_artist.last_name }}</h4>
+                                <p style="color: var(--text-light); font-size: 0.9rem;">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    {{ rec_artist.country }}
+                                </p>
+                            </div>
+                        </div>
+                        <a href="{% url 'artist_detail' rec_artist.pk %}" class="btn" 
+                           style="width: 100%; text-align: center; justify-content: center; margin-top: 1rem;">
+                            <i class="fas fa-user"></i>
+                            Смотреть профиль
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Лайки художников
+    const artistLikeBtn = document.querySelector('.artist-like-btn');
+    if (artistLikeBtn) {
+        artistLikeBtn.addEventListener('click', function() {
+            const artistId = this.dataset.artistId;
+            const likeUrl = this.dataset.likeUrl;
+            
+            fetch(likeUrl, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const likeCount = document.getElementById(`artist-like-count-${artistId}`);
+                
+                if (data.liked) {
+                    this.classList.add('liked');
+                    this.textContent = '✓ Подписан';
+                    this.style.background = '#10b981';
+                } else {
+                    this.classList.remove('liked');
+                    this.textContent = 'Подписаться';
+                    this.style.background = 'var(--accent)';
+                }
+                
+                likeCount.textContent = `${data.like_count} подписчиков`;
+            });
+        });
+    }
+    
+    // Функция для получения CSRF токена
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

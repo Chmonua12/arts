@@ -1,0 +1,1456 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ genre.name }} | ArtVerse | Цифровая галерея{% endblock %}
+
+{% block content %}
+<!-- Страница жанра -->
+<section class="genre-detail-section">
+    <!-- Художественный фон -->
+    <div class="genre-bg-overlay">
+        <div class="genre-bg"></div>
+        <div class="bg-gradient"></div>
+        <div class="color-splashes">
+            <div class="splash splash-1"></div>
+            <div class="splash splash-2"></div>
+            <div class="splash splash-3"></div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Шапка жанра -->
+        <div class="genre-header">
+            <div class="genre-icon-container">
+                <div class="genre-icon-frame">
+                    <i class="fas {{ genre.icon|default:'fa-paint-brush' }}"></i>
+                    <div class="icon-glow"></div>
+                    <div class="icon-halo"></div>
+                </div>
+            </div>
+            
+            <div class="genre-info">
+                <div class="genre-titles">
+                    <span class="genre-label">Жанр</span>
+                    <h1 class="genre-name">
+                        {{ genre.name }}
+                        <span class="title-trail"></span>
+                    </h1>
+                    <div class="genre-underline">
+                        <div class="underline-dot"></div>
+                        <div class="underline-line"></div>
+                        <div class="underline-dot"></div>
+                    </div>
+                </div>
+                
+                <div class="genre-meta">
+                    <div class="meta-item works">
+                        <i class="fas fa-paint-brush"></i>
+                        <div class="meta-content">
+                            <div class="meta-number">{{ paintings.count }}</div>
+                            <div class="meta-text">произведений</div>
+                        </div>
+                        <div class="meta-glow"></div>
+                    </div>
+                    
+                    <div class="meta-item artists">
+                        <i class="fas fa-users"></i>
+                        <div class="meta-content">
+                            <div class="meta-number">{{ artists_count }}</div>
+                            <div class="meta-text">художников</div>
+                        </div>
+                        <div class="meta-glow"></div>
+                    </div>
+                    
+                    {% if genre.period %}
+                    <div class="meta-item period">
+                        <i class="fas fa-clock"></i>
+                        <div class="meta-content">
+                            <div class="meta-text">{{ genre.period }}</div>
+                            <div class="meta-subtext">исторический период</div>
+                        </div>
+                        <div class="meta-glow"></div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if genre.style %}
+                    <div class="meta-item style">
+                        <i class="fas fa-palette"></i>
+                        <div class="meta-content">
+                            <div class="meta-text">{{ genre.style }}</div>
+                            <div class="meta-subtext">стиль</div>
+                        </div>
+                        <div class="meta-glow"></div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Содержание страницы -->
+        <div class="genre-content">
+            <div class="content-grid">
+                <!-- Описание жанра -->
+                <div class="description-card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-book-open"></i>
+                            Описание жанра
+                        </h3>
+                    </div>
+                    
+                    <div class="card-body">
+                        {% if genre.description %}
+                        <div class="description-text">
+                            {{ genre.description|linebreaks }}
+                        </div>
+                        {% else %}
+                        <div class="description-empty">
+                            <div class="empty-icon">
+                                <i class="fas fa-question-circle"></i>
+                            </div>
+                            <p>Описание жанра скоро будет добавлено</p>
+                        </div>
+                        {% endif %}
+                        
+                        {% if genre.key_features %}
+                        <div class="key-features">
+                            <h4><i class="fas fa-star"></i> Ключевые особенности</h4>
+                            <div class="features-list">
+                                {{ genre.key_features|linebreaks }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-footer">
+                        <div class="genre-tags">
+                            {% if genre.tags.all %}
+                            <div class="tags-title">Теги:</div>
+                            <div class="tags-list">
+                                {% for tag in genre.tags.all %}
+                                <span class="tag-item">{{ tag.name }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Статистика -->
+                <div class="stats-card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-chart-pie"></i>
+                            Статистика
+                        </h3>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-circle" data-value="{{ paintings.count }}">
+                                    <svg class="stat-svg" viewBox="0 0 100 100">
+                                        <circle class="stat-bg" cx="50" cy="50" r="45"></circle>
+                                        <circle class="stat-progress" cx="50" cy="50" r="45"></circle>
+                                    </svg>
+                                    <div class="stat-number">{{ paintings.count }}</div>
+                                </div>
+                                <div class="stat-label">Работ</div>
+                            </div>
+                            
+                            <div class="stat-item">
+                                <div class="stat-circle" data-value="{{ artists_count }}">
+                                    <svg class="stat-svg" viewBox="0 0 100 100">
+                                        <circle class="stat-bg" cx="50" cy="50" r="45"></circle>
+                                        <circle class="stat-progress" cx="50" cy="50" r="45"></circle>
+                                    </svg>
+                                    <div class="stat-number">{{ artists_count }}</div>
+                                </div>
+                                <div class="stat-label">Художников</div>
+                            </div>
+                            
+                            <div class="stat-item">
+                                <div class="stat-circle" data-value="{{ average_year }}">
+                                    <svg class="stat-svg" viewBox="0 0 100 100">
+                                        <circle class="stat-bg" cx="50" cy="50" r="45"></circle>
+                                        <circle class="stat-progress" cx="50" cy="50" r="45"></circle>
+                                    </svg>
+                                    <div class="stat-number">{{ average_year|default:"-" }}</div>
+                                </div>
+                                <div class="stat-label">Средний год</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Галерея картин жанра -->
+        <div class="genre-gallery">
+            <div class="gallery-header">
+                <h2>
+                    <span class="gallery-title">Галерея работ</span>
+                    <span class="gallery-underline"></span>
+                </h2>
+                <p class="gallery-subtitle">
+                    Произведения в жанре <span class="genre-name-inline">{{ genre.name }}</span>
+                </p>
+            </div>
+            
+            {% if paintings %}
+            <div class="paintings-grid">
+                {% for painting in paintings %}
+                <div class="painting-card" data-orientation="{{ painting.get_orientation|default:'square' }}">
+                    <div class="painting-card-inner">
+                        <!-- Изображение картины -->
+                        <div class="painting-image-container">
+                            {% if painting.image %}
+                            <div class="image-wrapper">
+                                <img src="{{ painting.image.url }}" 
+                                     alt="{{ painting.title }}"
+                                     class="painting-image adaptive-image"
+                                     loading="lazy">
+                                <div class="image-loader">
+                                    <div class="loader-spinner"></div>
+                                </div>
+                            </div>
+                            <div class="image-overlay">
+                                <div class="overlay-content">
+                                    <a href="{% url 'painting_detail' painting.pk %}" class="view-btn">
+                                        <i class="fas fa-expand"></i>
+                                        Подробнее
+                                    </a>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="no-image-art">
+                                <div class="abstract-composition">
+                                    <div class="composition-shape shape-1"></div>
+                                    <div class="composition-shape shape-2"></div>
+                                    <div class="composition-shape shape-3"></div>
+                                </div>
+                                <span>Иллюстрация произведения</span>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Год создания -->
+                            <div class="painting-year">
+                                <i class="fas fa-calendar-alt"></i>
+                                {{ painting.year }}
+                            </div>
+                            
+                            <!-- Художник -->
+                            <div class="painting-artist">
+                                <i class="fas fa-user"></i>
+                                {{ painting.artist }}
+                            </div>
+                        </div>
+                        
+                        <!-- Информация о картине -->
+                        <div class="painting-info">
+                            <h3 class="painting-title">
+                                <a href="{% url 'painting_detail' painting.pk %}" class="title-link">
+                                    {{ painting.title }}
+                                    <span class="title-underline"></span>
+                                </a>
+                            </h3>
+                            
+                            <div class="painting-details">
+                                <div class="technique">
+                                    <i class="fas fa-brush"></i>
+                                    <span>{{ painting.technique }}</span>
+                                </div>
+                                
+                                <div class="painting-actions">
+                                    <a href="{% url 'painting_detail' painting.pk %}" class="action-btn detail-btn">
+                                        <span class="btn-bg"></span>
+                                        <span class="btn-content">
+                                            <i class="fas fa-eye"></i>
+                                            Детали
+                                        </span>
+                                    </a>
+                                    
+                                    {% if user.is_authenticated %}
+                                    <button class="action-btn like-btn" data-painting-id="{{ painting.pk }}">
+                                        <i class="fas fa-heart"></i>
+                                        <span class="like-count">{{ painting.like_count }}</span>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Декоративные элементы -->
+                    <div class="painting-decoration">
+                        <div class="brush-stroke"></div>
+                        <div class="paint-drop"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-gallery">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-paint-brush"></i>
+                        <div class="paint-splash"></div>
+                    </div>
+                    <h3>Галерея жанра пуста</h3>
+                    <p>Произведения в жанре <strong>{{ genre.name }}</strong> скоро появятся в коллекции</p>
+                    <a href="{% url 'painting_list' %}" class="explore-btn">
+                        <span class="btn-wave"></span>
+                        <span class="btn-content">
+                            <i class="fas fa-compass"></i>
+                            Исследовать другие жанры
+                        </span>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Похожие жанры -->
+        {% if similar_genres %}
+        <div class="similar-genres">
+            <div class="section-header">
+                <h3>
+                    <i class="fas fa-random"></i>
+                    Похожие жанры
+                </h3>
+                <a href="{% url 'genre_list' %}" class="view-all">
+                    Все жанры
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            
+            <div class="genres-grid">
+                {% for similar in similar_genres %}
+                <a href="{% url 'genre_detail' similar.pk %}" class="similar-genre-card">
+                    <div class="genre-icon">
+                        <i class="fas {{ similar.icon|default:'fa-star' }}"></i>
+                    </div>
+                    <div class="genre-info">
+                        <h4>{{ similar.name }}</h4>
+                        <div class="genre-count">{{ similar.painting_set.count }} работ</div>
+                    </div>
+                    <div class="genre-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+/* ===== ОСНОВНЫЕ СТИЛИ ===== */
+.genre-detail-section {
+    position: relative;
+    padding: 6rem 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ===== ФОН ЖАНРА ===== */
+.genre-bg-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.genre-bg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, 
+        rgba(20, 20, 30, 0.98) 0%,
+        rgba(30, 30, 40, 0.95) 100%);
+}
+
+.bg-gradient {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 30% 20%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 70% 80%, rgba(118, 75, 162, 0.1) 0%, transparent 50%);
+}
+
+.color-splashes {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.splash {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.05;
+    animation: splashFloat 25s infinite linear;
+}
+
+.splash-1 {
+    top: 20%;
+    left: 10%;
+    width: 300px;
+    height: 300px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    animation-delay: 0s;
+}
+
+.splash-2 {
+    top: 60%;
+    right: 15%;
+    width: 250px;
+    height: 250px;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    animation-delay: -8s;
+}
+
+.splash-3 {
+    bottom: 30%;
+    left: 20%;
+    width: 200px;
+    height: 200px;
+    background: linear-gradient(135deg, #4CAF50, #8BC34A);
+    animation-delay: -16s;
+}
+
+/* ===== ШАПКА ЖАНРА ===== */
+.genre-header {
+    display: flex;
+    align-items: center;
+    gap: 4rem;
+    margin-bottom: 4rem;
+    padding: 3rem;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+@media (max-width: 992px) {
+    .genre-header {
+        flex-direction: column;
+        gap: 2rem;
+        text-align: center;
+        padding: 2rem;
+    }
+}
+
+/* Иконка жанра */
+.genre-icon-container {
+    flex-shrink: 0;
+}
+
+.genre-icon-frame {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 50%;
+    box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.3),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.genre-icon-frame i {
+    font-size: 4rem;
+    color: #667eea;
+    position: relative;
+    z-index: 2;
+}
+
+.icon-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 120%;
+    height: 120%;
+    background: radial-gradient(circle, rgba(102, 126, 234, 0.3) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.genre-icon-frame:hover .icon-glow {
+    opacity: 1;
+}
+
+.icon-halo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 150%;
+    height: 150%;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+    border-radius: 50%;
+    animation: haloRotate 20s infinite linear;
+}
+
+/* Информация жанра */
+.genre-info {
+    flex-grow: 1;
+}
+
+.genre-titles {
+    margin-bottom: 2rem;
+}
+
+.genre-label {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+    color: #667eea;
+    padding: 0.5rem 1.5rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    border: 1px solid rgba(102, 126, 234, 0.3);
+}
+
+.genre-name {
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: white;
+    margin-bottom: 0.5rem;
+    position: relative;
+    display: inline-block;
+}
+
+.title-trail {
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea, transparent);
+    transition: width 0.3s ease;
+}
+
+.genre-name:hover .title-trail {
+    width: 100%;
+}
+
+.genre-underline {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.underline-dot {
+    width: 8px;
+    height: 8px;
+    background: #667eea;
+    border-radius: 50%;
+    animation: dotPulse 2s infinite;
+}
+
+.underline-dot:nth-child(2) {
+    animation-delay: 0.5s;
+}
+
+.underline-line {
+    width: 200px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #667eea, transparent);
+    animation: lineShimmer 3s infinite;
+}
+
+/* Мета информация */
+.genre-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+}
+
+.meta-item {
+    position: relative;
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.3s ease;
+}
+
+.meta-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(102, 126, 234, 0.3);
+    transform: translateY(-5px);
+}
+
+.meta-item i {
+    font-size: 2rem;
+    color: #667eea;
+    flex-shrink: 0;
+}
+
+.meta-content {
+    flex-grow: 1;
+}
+
+.meta-number {
+    font-size: 2rem;
+    font-weight: 900;
+    color: white;
+    line-height: 1;
+    margin-bottom: 0.2rem;
+}
+
+.meta-text {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.meta-subtext {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 0.2rem;
+}
+
+.meta-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    border-radius: 15px;
+}
+
+.meta-item:hover .meta-glow {
+    opacity: 1;
+}
+
+/* ===== СОДЕРЖАНИЕ СТРАНИЦЫ ===== */
+.content-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2.5rem;
+    margin-bottom: 3rem;
+}
+
+@media (max-width: 992px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Карточка описания */
+.description-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.description-card:hover {
+    border-color: rgba(102, 126, 234, 0.3);
+    transform: translateY(-5px);
+}
+
+.card-header {
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.card-header h3 {
+    color: white;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.card-header i {
+    color: #667eea;
+}
+
+.card-body {
+    padding: 2rem;
+}
+
+.description-text {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.1rem;
+    line-height: 1.8;
+    margin-bottom: 2rem;
+}
+
+.description-empty {
+    text-align: center;
+    padding: 2rem;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.empty-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.key-features {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.key-features h4 {
+    color: white;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.key-features i {
+    color: #FFD700;
+}
+
+.features-list {
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.6;
+}
+
+.card-footer {
+    padding: 1.5rem 2rem;
+    background: rgba(0, 0, 0, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.genre-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.tags-title {
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+}
+
+.tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tag-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.tag-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Карточка статистики */
+.stats-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.stats-card:hover {
+    border-color: rgba(102, 126, 234, 0.3);
+    transform: translateY(-5px);
+}
+
+.stats-grid {
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-circle {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 1rem;
+}
+
+.stat-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.stat-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 8;
+}
+
+.stat-progress {
+    fill: none;
+    stroke: #667eea;
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 283;
+    stroke-dashoffset: 283;
+    transition: stroke-dashoffset 1.5s ease;
+}
+
+.stat-number {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3rem;
+    font-weight: 900;
+    color: white;
+}
+
+.stat-label {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* ===== ГАЛЕРЕЯ ЖАНРА ===== */
+.genre-gallery {
+    margin-top: 4rem;
+}
+
+.gallery-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.gallery-title {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: white;
+    display: inline-block;
+    margin-bottom: 0.5rem;
+}
+
+.gallery-underline {
+    display: block;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #667eea, transparent);
+    margin: 0.5rem auto;
+    animation: underlineExpand 1.2s ease-out 0.5s forwards;
+}
+
+.gallery-subtitle {
+    font-size: 1.2rem;
+    color: rgba(255, 255, 255, 0.8);
+    margin-top: 1rem;
+}
+
+.genre-name-inline {
+    color: #667eea;
+    font-weight: 600;
+}
+
+/* Сетка картин (используем те же стили, что и на странице художника) */
+.paintings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.painting-card {
+    position: relative;
+    height: 100%;
+    animation: cardAppear 0.6s ease-out forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.painting-card:nth-child(1) { animation-delay: 0.1s; }
+.painting-card:nth-child(2) { animation-delay: 0.2s; }
+.painting-card:nth-child(3) { animation-delay: 0.3s; }
+.painting-card:nth-child(4) { animation-delay: 0.4s; }
+
+.painting-card-inner {
+    position: relative;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.painting-card:hover .painting-card-inner {
+    transform: translateY(-10px);
+    border-color: rgba(102, 126, 234, 0.3);
+    box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.3),
+        0 0 0 1px rgba(102, 126, 234, 0.1);
+}
+
+/* Остальные стили для карточек картин... */
+
+/* Пустая галерея */
+.empty-gallery {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+}
+
+.empty-state {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.empty-icon {
+    position: relative;
+    font-size: 4rem;
+    color: rgba(102, 126, 234, 0.5);
+    margin-bottom: 1.5rem;
+}
+
+.paint-splash {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle, rgba(102, 126, 234, 0.3) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: paintSplash 2s infinite;
+}
+
+.empty-state h3 {
+    color: white;
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 2rem;
+}
+
+.explore-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    text-decoration: none;
+    border-radius: 15px;
+    font-weight: 600;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.btn-wave {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+}
+
+.explore-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+}
+
+.explore-btn:hover .btn-wave {
+    transform: translateX(100%);
+}
+
+/* ===== ПОХОЖИЕ ЖАНРЫ ===== */
+.similar-genres {
+    margin-top: 4rem;
+    padding-top: 3rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.section-header h3 {
+    color: white;
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.section-header i {
+    color: #667eea;
+}
+
+.view-all {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.view-all:hover {
+    color: #667eea;
+}
+
+.view-all i {
+    transition: transform 0.3s ease;
+}
+
+.view-all:hover i {
+    transform: translateX(5px);
+}
+
+.genres-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.similar-genre-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    text-decoration: none;
+    color: white;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.similar-genre-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(102, 126, 234, 0.3);
+    transform: translateY(-5px);
+}
+
+.genre-icon {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(102, 126, 234, 0.1);
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    border-radius: 12px;
+    font-size: 1.5rem;
+    color: #667eea;
+}
+
+.genre-info {
+    flex-grow: 1;
+}
+
+.genre-info h4 {
+    margin: 0 0 0.3rem 0;
+    font-size: 1.2rem;
+}
+
+.genre-count {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.genre-arrow {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+}
+
+.similar-genre-card:hover .genre-arrow {
+    color: #667eea;
+    transform: translateX(5px);
+}
+
+/* ===== АНИМАЦИИ ===== */
+@keyframes splashFloat {
+    0% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+    25% {
+        transform: translate(30px, -20px) rotate(90deg);
+    }
+    50% {
+        transform: translate(0, 30px) rotate(180deg);
+    }
+    75% {
+        transform: translate(-30px, 0) rotate(270deg);
+    }
+    100% {
+        transform: translate(0, 0) rotate(360deg);
+    }
+}
+
+@keyframes haloRotate {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+@keyframes dotPulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.5);
+        opacity: 0.7;
+    }
+}
+
+@keyframes lineShimmer {
+    0%, 100% {
+        background-position: -200px 0;
+    }
+    50% {
+        background-position: calc(100% + 200px) 0;
+    }
+}
+
+@keyframes cardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes underlineExpand {
+    from {
+        width: 0;
+    }
+    to {
+        width: 200px;
+    }
+}
+
+@keyframes paintSplash {
+    0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.5;
+    }
+    50% {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 0.3;
+    }
+}
+
+/* ===== АДАПТИВНОСТЬ ===== */
+@media (max-width: 1200px) {
+    .genre-name {
+        font-size: 3rem;
+    }
+    
+    .paintings-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+}
+
+@media (max-width: 992px) {
+    .genre-header {
+        padding: 2rem;
+    }
+    
+    .genre-name {
+        font-size: 2.5rem;
+    }
+    
+    .genre-icon-frame {
+        width: 150px;
+        height: 150px;
+    }
+    
+    .genre-icon-frame i {
+        font-size: 3rem;
+    }
+    
+    .content-grid {
+        gap: 2rem;
+    }
+    
+    .paintings-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .genre-detail-section {
+        padding: 4rem 0;
+    }
+    
+    .genre-name {
+        font-size: 2.2rem;
+    }
+    
+    .genre-meta {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+    
+    .stat-circle {
+        width: 120px;
+        height: 120px;
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+    }
+    
+    .paintings-grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .genre-name {
+        font-size: 1.8rem;
+    }
+    
+    .genre-icon-frame {
+        width: 120px;
+        height: 120px;
+    }
+    
+    .genre-icon-frame i {
+        font-size: 2.5rem;
+    }
+    
+    .gallery-title {
+        font-size: 2rem;
+    }
+    
+    .paintings-grid {
+        grid-template-columns: 1fr;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+    
+    .genres-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Инициализация анимаций карточек
+    const paintingCards = document.querySelectorAll('.painting-card');
+    paintingCards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+    });
+    
+    // Анимация появления при скролле
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.animationPlayState = 'running';
+            }
+        });
+    }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    });
+    
+    paintingCards.forEach(card => observer.observe(card));
+    
+    // Анимация статистики
+    const statCircles = document.querySelectorAll('.stat-circle');
+    statCircles.forEach(circle => {
+        const value = parseInt(circle.dataset.value) || 0;
+        const max = 100; // Можно настроить для разных значений
+        
+        const progress = (value / max) * 100;
+        const progressCircle = circle.querySelector('.stat-progress');
+        
+        if (progressCircle) {
+            const dashoffset = 283 - (283 * Math.min(progress, 100)) / 100;
+            
+            setTimeout(() => {
+                progressCircle.style.strokeDashoffset = dashoffset;
+            }, 300);
+        }
+        
+        // Анимация счетчика
+        const numberElement = circle.querySelector('.stat-number');
+        if (numberElement && numberElement.textContent !== '-') {
+            const finalValue = parseInt(numberElement.textContent) || 0;
+            
+            let current = 0;
+            const increment = finalValue / 30;
+            const interval = setInterval(() => {
+                current += increment;
+                if (current >= finalValue) {
+                    current = finalValue;
+                    clearInterval(interval);
+                }
+                numberElement.textContent = Math.floor(current);
+            }, 50);
+        }
+    });
+    
+    // Эффект наведения для мета-элементов
+    const metaItems = document.querySelectorAll('.meta-item');
+    metaItems.forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            const icon = this.querySelector('i');
+            if (icon) {
+                icon.style.transform = 'scale(1.2)';
+                icon.style.color = '#667eea';
+            }
+        });
+        
+        item.addEventListener('mouseleave', function() {
+            const icon = this.querySelector('i');
+            if (icon) {
+                icon.style.transform = 'scale(1)';
+                icon.style.color = '#667eea';
+            }
+        });
+    });
+    
+    // Кнопки лайков
+    const likeButtons = document.querySelectorAll('.like-btn');
+    likeButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const paintingId = this.dataset.paintingId;
+            const isLiked = this.classList.toggle('liked');
+            
+            // Анимация
+            if (isLiked) {
+                this.style.animation = 'heartBeat 0.6s ease';
+                setTimeout(() => {
+                    this.style.animation = '';
+                }, 600);
+                
+                // Увеличиваем счетчик
+                const countSpan = this.querySelector('.like-count');
+                if (countSpan) {
+                    const currentCount = parseInt(countSpan.textContent) || 0;
+                    countSpan.textContent = currentCount + 1;
+                }
+            } else {
+                // Уменьшаем счетчик
+                const countSpan = this.querySelector('.like-count');
+                if (countSpan) {
+                    const currentCount = parseInt(countSpan.textContent) || 1;
+                    countSpan.textContent = Math.max(0, currentCount - 1);
+                }
+            }
+        });
+    });
+    
+    // Интерактивность иконки жанра
+    const genreIconFrame = document.querySelector('.genre-icon-frame');
+    if (genreIconFrame) {
+        genreIconFrame.addEventListener('mouseenter', function() {
+            const icon = this.querySelector('i');
+            if (icon) {
+                icon.style.animation = 'iconFloat 2s infinite ease-in-out';
+            }
+        });
+        
+        genreIconFrame.addEventListener('mouseleave', function() {
+            const icon = this.querySelector('i');
+            if (icon) {
+                icon.style.animation = '';
+            }
+        });
+    }
+    
+    // Инициализация изображений с индикатором загрузки
+    const adaptiveImages = document.querySelectorAll('.adaptive-image');
+    adaptiveImages.forEach(img => {
+        const wrapper = img.closest('.image-wrapper');
+        const loader = wrapper?.querySelector('.image-loader');
+        
+        if (img.complete && img.naturalWidth !== 0) {
+            if (loader) loader.style.display = 'none';
+        } else {
+            img.addEventListener('load', function() {
+                if (loader) {
+                    loader.style.opacity = '0';
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                    }, 300);
+                }
+            });
+        }
+    });
+    
+    // Инициализация при загрузке
+    setTimeout(() => {
+        document.body.classList.add('genre-detail-loaded');
+    }, 500);
+});
+</script>
+{% endblock %}
